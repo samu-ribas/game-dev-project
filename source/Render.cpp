@@ -3,12 +3,8 @@
 #include <string>
 
 Render::Render(sf::RenderWindow& win)
-	: window(win)
-	, playerSprite(playerTexture)
-	, projectileShape(BULLET_RADIUS)
-	, enemySprite(enemyTexture)
-	, scoreText(scoreFont, "", 24)
-	, scoreSprite(scoreTexture.getTexture())
+	: window(win), playerSprite(playerTexture), projectileShape(BULLET_RADIUS), enemySprite(enemyTexture)
+	, scoreText(scoreFont, "", 24), scoreSprite(scoreTexture.getTexture())
 {
 	projectileShape.setOrigin({BULLET_RADIUS, BULLET_RADIUS});
 	projectileShape.setFillColor({255, 220, 80});
@@ -20,18 +16,6 @@ Render::Render(sf::RenderWindow& win)
 	scoreText.setOutlineThickness(2.0f);
 }
 
-namespace{
-	float limitRange (float value, float min, float max){
-		if(value < min){
-			return min;
-		}else if(value > max){
-			return max;
-		}
-		return value;
-	}
-}
-
-
 void Render::setupMapView(float zoom)
 {
 	if(zoom == 0) return;
@@ -42,42 +26,24 @@ void Render::setupMapView(float zoom)
 	window.setView(mapView);
 }
 
-sf::RenderWindow& Render::getWindow()
-{
-	return window;
-}
+sf::RenderWindow& Render::getWindow() {	return window; }
 
 bool Render::loadResources(){
-	if (!playerTexture.loadFromFile(PLAYER_TEX) || !enemyTexture.loadFromFile(ENEMY_TEX)) {
+	if(!playerTexture.loadFromFile(PLAYER_TEX) || !enemyTexture.loadFromFile(ENEMY_TEX) || !scoreFont.openFromFile(MENU_FONT) || !scoreTexture.resize(window.getSize()))
 		return false;
-	}
-	if (!scoreFont.openFromFile(MENU_FONT)) {
-		return false;
-	}
-	if (!scoreTexture.resize(window.getSize())) {
-		return false;
-	}
-	// The sprite is constructed before the render texture is resized, so its
-	// default texture rectangle is initially empty. Refresh it after resize.
 	scoreSprite.setTexture(scoreTexture.getTexture(), true);
 	playerSprite.setTexture(playerTexture, true);
 	enemySprite.setTexture(enemyTexture, true);
 	const sf::Vector2u texSize = playerTexture.getSize();
-	if (texSize.x > 0 && texSize.y > 0) {
+	if (texSize.x > 0 && texSize.y > 0)
 		playerSprite.setOrigin({ texSize.x * 0.5f, texSize.y * 0.5f });
-
-	}
 	const sf::Vector2u enemyTexSize = enemyTexture.getSize();
-	if (enemyTexSize.x > 0 && enemyTexSize.y > 0) {
+	if (enemyTexSize.x > 0 && enemyTexSize.y > 0)
 		enemySprite.setOrigin({ enemyTexSize.x * 0.5f, enemyTexSize.y * 0.5f });
-	}
 	return true;
 }
 
-void Render::beginFrame()
-{
-	window.clear({100, 0, 0});
-}
+void Render::beginFrame() { window.clear({100, 0, 0}); }
 
 void Render::updateCamera(const Player& player, const TileMap& tileMap)
 {
@@ -92,12 +58,12 @@ void Render::updateCamera(const Player& player, const TileMap& tileMap)
 	float camY = player.body.position.y;
 
     if(mapWidth > viewSize.x)
-        camX = limitRange(camX, halfW, mapWidth - halfW);
+        camX = CLAMP(camX, halfW, mapWidth - halfW);
     else
         camX = mapWidth * 0.5f;
 
     if(mapHeight > viewSize.y)
-        camY = limitRange(camY, halfH, mapHeight - halfH);
+        camY = CLAMP(camY, halfH, mapHeight - halfH);
     else
         camY = mapHeight * 0.5f;
 
@@ -122,7 +88,8 @@ void Render::drawMap(TileMap& tileMap)
 	}
 }
 
-void Render::drawEntity(Player& player){
+void Render::drawEntity(Player& player)
+{
 	if(!player.active){
 		return ;
 	}
@@ -136,9 +103,9 @@ void Render::drawEntity(Player& player){
 }
 
 void Render::drawEntity(Enemy& enemy){
-	if(!enemy.active){
+	if(!enemy.active)
 		return ;
-	}
+	
 	const sf::Vector2u tex = enemyTexture.getSize();
 	if(tex.x > 0 && tex.y > 0){
 		enemySprite.setScale({ 2.f * enemy.collision.halfExtents.x / (float)tex.x,
@@ -188,7 +155,4 @@ void Render::drawScore(int score, float hp)
 	window.setView(mapView);
 }
 
-void Render::endFrame()
-{
-	window.display();
-}
+void Render::endFrame() { window.display(); }

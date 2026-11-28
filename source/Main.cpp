@@ -21,8 +21,6 @@ struct GameWorld {
           dungeon(MAP_WIDTH, MAP_HEIGHT),
           colManager(MAP_WIDTH * TILE_SIZE, MAP_HEIGHT * TILE_SIZE, GRID_CELL_SIZE) 
     {}
-
-
 };
 
 bool init(GameWorld& world);
