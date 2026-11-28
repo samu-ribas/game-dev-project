@@ -1,5 +1,4 @@
 #include "Dungeon2D.hpp"
-#include <stdlib.h>
 #include <random>
 
 Dungeon2D::Dungeon2D(int widthTiles, int heightTiles) 

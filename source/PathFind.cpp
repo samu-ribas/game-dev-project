@@ -1,6 +1,4 @@
 #include "PathFind.hpp"
-#include <cmath>
-#include <algorithm>
 
 constexpr int ORTHOGONAL_COST = 10;
 constexpr int DIAGONAL_COST   = 14;
@@ -16,6 +14,16 @@ namespace {
         bool closed{false};
         bool inOpen{false};
     };
+
+    template <typename It>
+    inline void reverseRange(It first, It last) {
+        while ((first != last) && (first != --last)) {
+            auto temp = *first;
+            *first = *last;
+            *last = temp;
+            ++first;
+        }
+    }
 }
 
 PathFind::PathFind(const int* grid, int width, int height)
@@ -27,14 +35,16 @@ std::vector<Vector2D> PathFind::findPath(const Vector2D& startWorld, const Vecto
     if(m_grid == nullptr || m_width <= 0 || m_height <= 0)
         return path;
 
-    const float fx = std::floor(startWorld.x / TILE_SIZE), fy = std::floor(startWorld.y / TILE_SIZE);
-    const float gx = std::floor(goalWorld.x  / TILE_SIZE), gy = std::floor(goalWorld.y  / TILE_SIZE);
-    const float W = static_cast<float>(m_width), H = static_cast<float>(m_height);
+    const float fx = FLOOR(startWorld.x / TILE_SIZE), fy = FLOOR(startWorld.y / TILE_SIZE);
+    const float gx = FLOOR(goalWorld.x  / TILE_SIZE), gy = FLOOR(goalWorld.y  / TILE_SIZE);
+
+    const float W = (float)m_width, H = (float)m_height;
     
     if (!(fx >= 0 && fx < W && fy >= 0 && fy < H && gx >= 0 && gx < W && gy >= 0 && gy < H)) 
         return path;
-    int startX = static_cast<int>(fx), startY = static_cast<int>(fy);
-    int goalX  = static_cast<int>(gx), goalY  = static_cast<int>(gy);;
+
+    int startX = (int)fx, startY = (int)fy;
+    int goalX  = (int)gx, goalY  = (int)gy;
 
     auto isValid = [this](int x, int y) {
         return x >= 0 && x < m_width && y >= 0 && y < m_height;
@@ -107,10 +117,10 @@ std::vector<Vector2D> PathFind::findPath(const Vector2D& startWorld, const Vecto
             int cost = (dx[i] != 0 && dy[i] != 0) ? DIAGONAL_COST : ORTHOGONAL_COST;
             int newg = q->g + cost;
 
-            int diffX = std::abs(successorNode->x - goalNode->x);
-            int diffY = std::abs(successorNode->y - goalNode->y);
-            int max = std::max(diffX, diffY);
-            int min = std::min(diffX, diffY);
+            int diffX = ABS(successorNode->x - goalNode->x);
+            int diffY = ABS(successorNode->y - goalNode->y);
+            int max = MAX(diffX, diffY);
+            int min = MIN(diffX, diffY);
             int newh = (ORTHOGONAL_COST * (max - min)) + (DIAGONAL_COST * min);
             
             int newf = newg + newh;
@@ -137,7 +147,7 @@ std::vector<Vector2D> PathFind::findPath(const Vector2D& startWorld, const Vecto
             path.push_back(Vector2D(px, py));
             trace = trace->parent;
         }
-        std::reverse(path.begin(), path.end());
+        reverseRange(path.begin(), path.end());
     }
 
     return path;

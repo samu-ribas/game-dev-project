@@ -2,7 +2,7 @@
 #define PLAYER_HPP
 
 #include "Entity.hpp"
-#include "Global.hpp"
+//#include "Global.hpp"
 #include "Projectile.hpp"
 #include "Vector2D.hpp"
 
@@ -16,29 +16,25 @@ namespace sf {
 
 class Player : public Entity{
 public:
-	Player();
+    Player();
 
-	float speed;
-	float hp;
+    float speed;
+    float hp;
 
-	void input(const sf::RenderWindow& window);
-	bool consumeShot(Vector2D& dir);
-	void updateProjectiles(float dt, const CollisionManager& collisions,
-	                      const TileMap& map);
+    void takeDamage(float amount) noexcept override;
 
-	[[nodiscard]] int projectileCapacity() const noexcept;
-	[[nodiscard]] const Projectile& projectileAt(int index) const;
+    void input(const sf::RenderWindow& window);
+    bool consumeShot(Vector2D& dir);
+    void updateProjectiles(float dt, const CollisionManager& collisions, const TileMap& map);
+
+    [[nodiscard]] const Projectile& projectileAt(int index) const;
 
 private:
-	void updateMouseInput(const sf::RenderWindow& window);
-	[[nodiscard]] Vector2D keyboardDirection() const;
-	void updateShotInput();
-	void createProjectile(const Vector2D& direction);
-	bool     spaceWasDown{false};   // estado da tecla no frame anterior
-    bool     shotRequested{false};
-    Vector2D facing{0.f, 1.f};      // última direção não nula (começa para baixo)
-	Projectile projectiles[MAX_PLAYER_PROJECTILES];
-	Vector2D targetPos{0.f, 0.f};
-	bool isMovingToTarget = false;
+    void updateShotInput(const sf::RenderWindow& window);
+    void createProjectile(const Vector2D& direction);
+    bool mouseWasDown{false};
+    bool shotRequested{false};
+    Vector2D facing{0.f, 1.f};
+    Projectile projectiles[MAX_PLAYER_PROJECTILES];
 };
 #endif //PLAYER_HPP

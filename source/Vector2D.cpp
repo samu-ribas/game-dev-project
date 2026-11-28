@@ -1,6 +1,6 @@
 #include "Vector2D.hpp"
 #include <cassert>
-#include <iostream>
+
 
 [[nodiscard]] Vector2D Vector2D::normalized() const{
     float len = length();
@@ -17,7 +17,7 @@ void Vector2D::normalize(){
 }
 
 [[nodiscard]] bool Vector2D::equals(const Vector2D& rhs, float tolerance) const noexcept{
-    return std::abs(x - rhs.x) <= tolerance && std::abs(y - rhs.y) <= tolerance;
+    return ABS(x - rhs.x) <= tolerance && ABS(y - rhs.y) <= tolerance;
 }
 
 [[nodiscard]] Vector2D Vector2D::operator+(const Vector2D& rhs) const noexcept{
@@ -33,7 +33,7 @@ void Vector2D::normalize(){
 }
 
 [[nodiscard]] Vector2D Vector2D::operator/(float scalar) const{
-    assert(std::abs(scalar) > EPSILON);
+    assert(ABS(scalar) > EPSILON);
     return Vector2D(this->x / scalar, this->y / scalar);
 }
 

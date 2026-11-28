@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include "TileMap.hpp"
 #include "Player.hpp"
+#include "Enemy.hpp"
 
 class Render{
 public:
@@ -16,7 +17,8 @@ public:
 	void beginFrame();
 	void updateCamera(const Player& player, const TileMap& tileMap);
 	void drawMap(TileMap& tileMap);
-	void drawPlayer(Player& player);
+	void drawEntity(Player& player);
+	void drawEntity(Enemy& enemy);
 	void drawProjectiles(const Player& player);
 	void drawScore(int score, float hp);
 	void endFrame();
@@ -28,6 +30,9 @@ private:
 	sf::Texture playerTexture;
 	sf::Sprite playerSprite;
 	sf::CircleShape projectileShape;
+
+	sf::Texture enemyTexture;
+	sf::Sprite enemySprite;
 
 	sf::Font scoreFont;
 	sf::Text scoreText;

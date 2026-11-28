@@ -27,6 +27,24 @@
  *  - One integer per cell. EMPTY_TILE marks a free cell, WALL_TILE a solid one.
  */
 
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+
+#define ARRAY_LEN(arr) (sizeof(arr) / sizeof(arr[0]))
+
+#define CLAMP(val, min, max) (((val) < (min)) ? (min) : (((val) > (max)) ? (max) : (val)))
+
+#define CEIL(x) ((int)(x) + ((x) > (int)(x)))
+
+#define FLOAT_MAX 3.40282346638528859811704183484516925e+38F
+
+#define ABS(x) (((x) < 0) ? -(x) : (x))
+
+#define FLOOR(x) ([](auto val) constexpr noexcept -> int { \
+    int i = static_cast<int>(val); \
+    return i - (val < i); \
+}(x))
+
 /// Integer type used for every entity identifier.
 using EntityId = int;
 
@@ -60,7 +78,7 @@ constexpr int MAX_COLLISION_ENTITIES = 256;
 // map configuration
 constexpr int MAP_WIDTH  = 72;
 constexpr int MAP_HEIGHT = 54;
-constexpr float MAP_ZOOM = 1.0f;
+constexpr float MAP_ZOOM = 0.2f; //1.0 por padrão
 constexpr int SEED 		 = 42;
 
 // collision configuration
@@ -77,16 +95,32 @@ constexpr float DEFAULT_PLAYER_SPEED  = 220.0f;
 constexpr float DEFAULT_PLAYER_VISION = 240.0f; 
 constexpr float DEFAULT_PLAYER_HP 	  = 100.0f;
 
+constexpr float DEFAULT_VISION_RADIUS = 205.0f;
+
+// enemy configuration
+constexpr int   MAX_ENEMIES = 20;
+constexpr float DEFAULT_ENEMY_SPEED = 195.0f;
+constexpr float ENEMY_ATTACK_DAMAGE = 10.0f;
+constexpr float PLAYER_PROJECTILE_DAMAGE = 25.0f;
+constexpr float ENEMY_ATTACK_COOLDOWN = 0.75f;
+constexpr float ENEMY_PATROL_OFFSET_TILES = 2.0f;
+constexpr float ENEMY_PATROL_TARGET_EPSILON = 8.0f;
+constexpr float ENEMY_PATROL_WAYPOINT_TIMEOUT = 2.0f;
+constexpr const char* PLAYER_VISIBLE = "PlayerVisible";
+constexpr const char* PLAYER_CLOSE = "PlayerClose";
+
+
 constexpr float FIXED_DT = 1.0f / 60.0f;
 
 constexpr const char* FLOOR_TEX       = "floor.png";
 constexpr const char* WALL_TEX        = "TileSet.png";
 constexpr const char* PLAYER_TEX      = "player.png";
-constexpr const char* PLAY_BTN_TEX    = "playButton.png";
-constexpr const char* OPTIONS_BTN_TEX = "optionsButton.png";
-constexpr const char* CREDITS_BTN_TEX = "creditsButton.png";
-constexpr const char* EXIT_BTN_TEX    = "exitButton.png";
-constexpr const char* BACK_BTN_TEX    = "backButton.png";
+constexpr const char* ENEMY_TEX      = "enemy.png";
+// constexpr const char* PLAY_BTN_TEX    = "playButton.png";
+// constexpr const char* OPTIONS_BTN_TEX = "optionsButton.png";
+// constexpr const char* CREDITS_BTN_TEX = "creditsButton.png";
+// constexpr const char* EXIT_BTN_TEX    = "exitButton.png";
+// constexpr const char* BACK_BTN_TEX    = "backButton.png";
 constexpr const char* MENU_FONT       = "crazyFont.otf";
 
 #endif // GAME_GLOBAL_HPP

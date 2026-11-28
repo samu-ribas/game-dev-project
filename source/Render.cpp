@@ -6,6 +6,7 @@ Render::Render(sf::RenderWindow& win)
 	: window(win)
 	, playerSprite(playerTexture)
 	, projectileShape(BULLET_RADIUS)
+	, enemySprite(enemyTexture)
 	, scoreText(scoreFont, "", 24)
 	, scoreSprite(scoreTexture.getTexture())
 {
@@ -47,11 +48,10 @@ sf::RenderWindow& Render::getWindow()
 }
 
 bool Render::loadResources(){
-	if (!playerTexture.loadFromFile(PLAYER_TEX)) {
+	if (!playerTexture.loadFromFile(PLAYER_TEX) || !enemyTexture.loadFromFile(ENEMY_TEX)) {
 		return false;
 	}
-	if (!scoreFont.openFromFile(MENU_FONT) &&
-		!scoreFont.openFromFile("crazyFont.otf")) {
+	if (!scoreFont.openFromFile(MENU_FONT)) {
 		return false;
 	}
 	if (!scoreTexture.resize(window.getSize())) {
@@ -61,10 +61,15 @@ bool Render::loadResources(){
 	// default texture rectangle is initially empty. Refresh it after resize.
 	scoreSprite.setTexture(scoreTexture.getTexture(), true);
 	playerSprite.setTexture(playerTexture, true);
+	enemySprite.setTexture(enemyTexture, true);
 	const sf::Vector2u texSize = playerTexture.getSize();
 	if (texSize.x > 0 && texSize.y > 0) {
 		playerSprite.setOrigin({ texSize.x * 0.5f, texSize.y * 0.5f });
 
+	}
+	const sf::Vector2u enemyTexSize = enemyTexture.getSize();
+	if (enemyTexSize.x > 0 && enemyTexSize.y > 0) {
+		enemySprite.setOrigin({ enemyTexSize.x * 0.5f, enemyTexSize.y * 0.5f });
 	}
 	return true;
 }
@@ -117,7 +122,7 @@ void Render::drawMap(TileMap& tileMap)
 	}
 }
 
-void Render::drawPlayer(Player& player){
+void Render::drawEntity(Player& player){
 	if(!player.active){
 		return ;
 	}
@@ -130,9 +135,23 @@ void Render::drawPlayer(Player& player){
 	window.draw(playerSprite);
 }
 
+void Render::drawEntity(Enemy& enemy){
+	if(!enemy.active){
+		return ;
+	}
+	const sf::Vector2u tex = enemyTexture.getSize();
+	if(tex.x > 0 && tex.y > 0){
+		enemySprite.setScale({ 2.f * enemy.collision.halfExtents.x / (float)tex.x,
+		                        2.f * enemy.collision.halfExtents.y / (float)tex.y });
+	}
+	enemySprite.setPosition({ enemy.body.position.x , enemy.body.position.y });
+	// TODO: selecionar o frame de ataque quando a animação estiver pronta.
+	window.draw(enemySprite);
+}
+
 void Render::drawProjectiles(const Player& player)
 {
-	for (int i = 0; i < player.projectileCapacity(); ++i) {
+	for (int i = 0; i < MAX_PLAYER_PROJECTILES ; ++i) {
 		const Projectile& projectile = player.projectileAt(i);
 		if (!projectile.active) {
 			continue;
@@ -150,7 +169,7 @@ void Render::drawScore(int score, float hp)
 {
 	if (scoreNeedsRedraw || score != lastScore || hp != lastHp) {
 		scoreText.setString("hp: " + std::to_string(static_cast<int>(hp)) +
-		                    "   Score: " + std::to_string(score));
+		                    "   score: " + std::to_string(score));
 
 		scoreTexture.clear(sf::Color::Transparent);
 		scoreTexture.draw(scoreText);

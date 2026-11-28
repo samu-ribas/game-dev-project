@@ -1,8 +1,8 @@
 #ifndef GAME_COLLISION2D_HPP
 #define GAME_COLLISION2D_HPP
 
-#include "Global.hpp"
 #include "Vector2D.hpp"
+#include "Global.hpp"
 
 /**
  * @file Collision2D.hpp

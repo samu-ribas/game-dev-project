@@ -5,7 +5,6 @@
 #include "Entity.hpp"
 #include "SpatialGrid.hpp"
 #include "TileMap.hpp"
-#include <cmath>
 
 class Projectile;
 

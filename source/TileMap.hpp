@@ -2,6 +2,7 @@
 #define GAME_TILEMAP_HPP
 
 #include <string>
+#include <random>
 #include <vector>
 #include "Global.hpp"
 #include "Vector2D.hpp"
@@ -74,6 +75,9 @@ public:
      * @pre At least one EMPTY_TILE cell exists.
      */
     void randomEmptyCell(int& col, int& row) const;
+
+    /// Same query as randomEmptyCell(), using a caller-owned deterministic RNG.
+    void randomEmptyCell(int& col, int& row, std::mt19937& rng) const;
 
 private:
     int              m_width{0};

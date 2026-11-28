@@ -2,11 +2,11 @@
 #define GAME_SPATIALGRID_HPP
 
 #include <vector>
-#include "Global.hpp"
+
 #include "Vector2D.hpp"
 #include "Collision2D.hpp"
 #include "Entity.hpp"
-#include <cassert>
+
 /**
  * @file SpatialGrid.hpp
  * @brief Uniform-grid spatial partition for fast neighbour queries.
@@ -79,10 +79,6 @@ private:
     float m_cellSize{TILE_SIZE};
     Vector2D m_maxHalfExtent{};                       ///< Largest half-extents inserted.
     std::vector<std::vector<const Entity*>> m_cells;  ///< Row-major, cols * rows lists.
-
-    /// Column / row of a world coordinate, clamped to the grid.
-    [[nodiscard]] int cellCol(float x) const noexcept;
-    [[nodiscard]] int cellRow(float y) const noexcept;
 
     [[nodiscard]] bool inGrid(int col, int row) const noexcept {
         return col >= 0 && col < m_cols && row >= 0 && row < m_rows;

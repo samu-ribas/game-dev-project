@@ -24,6 +24,9 @@ struct Entity {
 
     virtual ~Entity() = default;
 
+    /// Applies damage to this entity. Concrete actors override this hook.
+    virtual void takeDamage(float /*amount*/) noexcept {}
+
     /// Convenience: current world-space bounding box (position + shape).
     [[nodiscard]] AABB bounds() const noexcept {
         return collision.bounds(body.position);

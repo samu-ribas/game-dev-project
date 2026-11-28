@@ -1,5 +1,4 @@
 #include "BehaviorTree.hpp"
-#include <cassert>
 
 // ------------------ constructor methods ------------------------------------------------------------
 

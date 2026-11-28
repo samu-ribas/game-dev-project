@@ -15,10 +15,10 @@ namespace {
         }
 
         if (node->isLeaf()) {
-            int startCol = std::max(0, node->room.left);
-            int endCol   = std::min(width, node->room.right);
-            int startRow = std::max(0, node->room.top);
-            int endRow   = std::min(height, node->room.bottom);
+            int startCol = MAX(0, node->room.left);
+            int endCol   = MIN(width, node->room.right);
+            int startRow = MAX(0, node->room.top);
+            int endRow   = MIN(height, node->room.bottom);
 
             for (int r = startRow; r < endRow; ++r) {
                 for (int c = startCol; c < endCol; ++c) {
@@ -50,15 +50,15 @@ void TileMap::loadFromDungeon(const Dungeon2D& dungeon) {
     }
 
     for (const auto& corridor : dungeon.corridors) {
-        int minCol = std::min(corridor.left, corridor.right);
-        int maxCol = std::max(corridor.left, corridor.right);
-        int minRow = std::min(corridor.top, corridor.bottom);
-        int maxRow = std::max(corridor.top, corridor.bottom);
+        int minCol = MIN(corridor.left, corridor.right);
+        int maxCol = MAX(corridor.left, corridor.right);
+        int minRow = MIN(corridor.top, corridor.bottom);
+        int maxRow = MAX(corridor.top, corridor.bottom);
 
-        int startCol = std::max(0, minCol);
-        int endCol   = std::min(m_width - 1, maxCol);
-        int startRow = std::max(0, minRow);
-        int endRow   = std::min(m_height - 1, maxRow);
+        int startCol = MAX(0, minCol);
+        int endCol   = MIN(m_width - 1, maxCol);
+        int startRow = MAX(0, minRow);
+        int endRow   = MIN(m_height - 1, maxRow);
 
         for (int r = startRow; r <= endRow; ++r) {
             for (int c = startCol; c <= endCol; ++c) {
@@ -190,14 +190,14 @@ const int* TileMap::data() const noexcept {
 }
 
 void TileMap::toIndices(const Vector2D& world, int& col, int& row) const noexcept {
-    col = static_cast<int>(std::floor(world.x / TILE_SIZE));
-    row = static_cast<int>(std::floor(world.y / TILE_SIZE));
+    col = (int)FLOOR(world.x / TILE_SIZE);
+    row = (int)FLOOR(world.y / TILE_SIZE);
 }
 
 Vector2D TileMap::toWorld(int col, int row) const noexcept {
     return Vector2D{
-        (static_cast<float>(col) + 0.5f) * TILE_SIZE,
-        (static_cast<float>(row) + 0.5f) * TILE_SIZE
+        ((float)col + 0.5f) * TILE_SIZE,
+        ((float)row + 0.5f) * TILE_SIZE
     };
 }
 
@@ -205,15 +205,14 @@ void TileMap::randomEmptyCell(int& col, int& row) const {
     std::vector<int> emptyIndices;
     emptyIndices.reserve(m_cells.size());
 
-    for (int i = 0; i < static_cast<int>(m_cells.size()); ++i) {
-        if (m_cells[i] == EMPTY_TILE) {
+    for(int i = 0; i < (int)m_cells.size(); ++i){
+        if(m_cells[i] == EMPTY_TILE)
             emptyIndices.push_back(i);
-        }
     }
 
     assert(!emptyIndices.empty());
 
-    if (emptyIndices.empty()) {
+    if(emptyIndices.empty()){
         col = 0;
         row = 0;
         return;
@@ -223,3 +222,27 @@ void TileMap::randomEmptyCell(int& col, int& row) const {
     col = chosen % m_width;
     row = chosen / m_width;
 }
+
+void TileMap::randomEmptyCell(int& col, int& row, std::mt19937& rng) const {
+    std::vector<int> emptyIndices;
+    emptyIndices.reserve(m_cells.size());
+
+    for(int i = 0; i < (int)m_cells.size(); ++i){
+        if(m_cells[i] == EMPTY_TILE)
+            emptyIndices.push_back(i);
+    }
+
+    assert(!emptyIndices.empty());
+
+    if(emptyIndices.empty()){
+        col = 0;
+        row = 0;
+        return;
+    }
+
+    std::uniform_int_distribution<size_t> distribution(0, emptyIndices.size() - 1);
+    const int chosen = emptyIndices[distribution(rng)];
+    col = chosen % m_width;
+    row = chosen / m_width;
+}
+

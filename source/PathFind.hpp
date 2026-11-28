@@ -2,7 +2,6 @@
 #define GAME_PATHFIND_HPP
 
 #include <vector>
-#include "Global.hpp"
 #include "Vector2D.hpp"
 
 /**

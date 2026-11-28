@@ -3,7 +3,6 @@
 
 #include <cmath>
 #include "Global.hpp"
-
 /**
  * @file Vector2D.hpp
  * @brief A 2D vector, used both as a point or position and as a direction.

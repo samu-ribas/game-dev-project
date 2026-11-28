@@ -2,7 +2,6 @@
 #include "TileMap.hpp"
 #include "Projectile.hpp"
 #include <cassert>
-#include <cmath>
 
 namespace {
     /// True if the cell is a wall. Cells outside the map count as walls, which
@@ -34,8 +33,7 @@ namespace {
 CollisionManager::CollisionManager(float worldWidth, float worldHeight, float cellSize)
     : m_grid(worldWidth, worldHeight, cellSize) {}
 
-bool CollisionManager::checkCollision(const Entity& a, const Entity& b) const
-{
+bool CollisionManager::checkCollision(const Entity& a, const Entity& b) const {
     return a.bounds().intersects(b.bounds());
 }
 
@@ -44,10 +42,10 @@ void CollisionManager::rebuild(const std::vector<const Entity*>& entities)
     m_grid.clear();
     m_entityCount = 0;
 
-    for (const Entity* e : entities) {
-        if (e && e->active) {
+    for(const Entity* e : entities){
+        if(e && e->active){
             m_grid.insert(*e);
-            if (m_entityCount < MAX_COLLISION_ENTITIES) {
+            if(m_entityCount < MAX_COLLISION_ENTITIES){
                 m_entities[m_entityCount] = e;
                 ++m_entityCount;
             }
@@ -78,18 +76,15 @@ void CollisionManager::findCollisions(const Entity& entity, std::vector<const En
     }
 }
 
-void CollisionManager::updateProjectile(Projectile& projectile, const TileMap& map,
-                                        float dt, const Entity* owner) const
+void CollisionManager::updateProjectile(Projectile& projectile, const TileMap& map, float dt, const Entity* owner) const
 {
-    if (!projectile.active || dt <= 0.0f) {
+    if(!projectile.active || dt <= 0.0f)
         return;
-    }
 
     const Vector2D from = projectile.body.position;
     projectile.update(dt);
-    if (!projectile.active) {
+    if(!projectile.active)
         return;
-    }
 
     // The swept box prevents a fast bullet from crossing a thin object
     // between two frames without registering a hit.
@@ -113,11 +108,12 @@ void CollisionManager::updateProjectile(Projectile& projectile, const TileMap& m
 
     for (int i = 0; i < m_entityCount; ++i) {
         const Entity* other = m_entities[i];
-        if (!other || other == owner || !other->active) {
+        if(!other || other == owner || !other->active)
             continue;
-        }
 
-        if (sweptBox.intersects(other->bounds())) {
+        if(sweptBox.intersects(other->bounds())){
+            // Keep the collision manager independent from concrete actors.
+            const_cast<Entity*>(other)->takeDamage(PLAYER_PROJECTILE_DAMAGE);
             projectile.deactivate();
             return;
         }
@@ -139,36 +135,36 @@ void CollisionManager::moveAndSlide(Entity& entity, const TileMap& map, float dt
     body.integrate(dt);
     const Vector2D to = body.position;
 
-    assert(std::abs(to.x - from.x) < TILE_SIZE && std::abs(to.y - from.y) < TILE_SIZE);
+    assert(ABS(to.x - from.x) < TILE_SIZE && ABS(to.y - from.y) < TILE_SIZE);
 
     // 2) X axis only. Y stays at its old value, which is known to be free.
     body.position = Vector2D{ to.x, from.y };
-    if (to.x != from.x && overlapsWall(map, entity.bounds())) {
+    if(to.x != from.x && overlapsWall(map, entity.bounds())){
         const AABB box = entity.bounds();
         int col, row;
 
-        if (to.x > from.x) {                       // moving right: wall is in the box's right column
+        if(to.x > from.x){                       // moving right: wall is in the box's right column
             map.toIndices(box.max, col, row);
-            body.position.x = static_cast<float>(col) * TILE_SIZE - half.x - COLLISION_SKIN;
-        } else {                                   // moving left: wall is in the box's left column
+            body.position.x = (float)col * TILE_SIZE - half.x - COLLISION_SKIN;
+        }else{                                   // moving left: wall is in the box's left column
             map.toIndices(box.min, col, row);
-            body.position.x = static_cast<float>(col + 1) * TILE_SIZE + half.x + COLLISION_SKIN;
+            body.position.x = (float)(col + 1) * TILE_SIZE + half.x + COLLISION_SKIN;
         }
         body.velocity.x = 0.0f;
     }
 
     // 3) Y axis, starting from the already corrected X.
     body.position.y = to.y;
-    if (to.y != from.y && overlapsWall(map, entity.bounds())) {
+    if(to.y != from.y && overlapsWall(map, entity.bounds())){
         const AABB box = entity.bounds();
         int col, row;
 
-        if (to.y > from.y) {                       // moving down: wall is in the box's bottom row
+        if(to.y > from.y){                       // moving down: wall is in the box's bottom row
             map.toIndices(box.max, col, row);
-            body.position.y = static_cast<float>(row) * TILE_SIZE - half.y - COLLISION_SKIN;
-        } else {                                   // moving up: wall is in the box's top row
+            body.position.y = (float)row * TILE_SIZE - half.y - COLLISION_SKIN;
+        }else{                                   // moving up: wall is in the box's top row
             map.toIndices(box.min, col, row);
-            body.position.y = static_cast<float>(row + 1) * TILE_SIZE + half.y + COLLISION_SKIN;
+            body.position.y = (float)(row + 1) * TILE_SIZE + half.y + COLLISION_SKIN;
         }
         body.velocity.y = 0.0f;
     }

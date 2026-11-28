@@ -27,15 +27,13 @@ void Projectile::launch(const Vector2D& position, const Vector2D& direction) noe
 
 void Projectile::update(float dt) noexcept
 {
-    if (!active || dt <= 0.0f) {
+    if(!active || dt <= 0.0f)
         return;
-    }
 
     body.integrate(dt);
     m_lifetime -= dt;
-    if (m_lifetime <= 0.0f) {
+    if(m_lifetime <= 0.0f)
         deactivate();
-    }
 }
 
 void Projectile::deactivate() noexcept
