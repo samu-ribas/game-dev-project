@@ -1,0 +1,14 @@
+ARQUIVOS DO ARQUEIRO — 64x64 por quadro
+
+- idle_64x64.png: sprite IDLE original, sem alterações.
+- walk_spritesheet_64x64.png: folha 4x4; cada quadro mede 64x64.
+  Linhas: direita, esquerda, baixo (em direção à câmera), cima (de costas).
+  Colunas: quadros 1 a 4 de cada ciclo.
+- walk_right_64x64_frames.png: ciclo horizontal de 4 quadros (4 x 64x64).
+- walk_left_64x64_frames.png: ciclo horizontal de 4 quadros (4 x 64x64).
+- walk_down_64x64_frames.png: ciclo horizontal de 4 quadros (4 x 64x64).
+- walk_up_64x64_frames.png: ciclo horizontal de 4 quadros (4 x 64x64).
+- arrow_from_idle_64x64.png: flecha/haste isolada do sprite IDLE original.
+- arrow_full_variant_64x64.png: versão alternativa de flecha completa.
+
+Os PNGs usam fundo transparente. Os quadros individuais ficam na pasta frames/.

@@ -1,9 +1,8 @@
 #include "TileMap.hpp"
 #include "Dungeon2D.hpp"
-#include <algorithm>
 #include <cassert>
+
 #include <charconv>
-#include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <string_view>
@@ -190,8 +189,8 @@ const int* TileMap::data() const noexcept {
 }
 
 void TileMap::toIndices(const Vector2D& world, int& col, int& row) const noexcept {
-    col = (int)FLOOR(world.x / TILE_SIZE);
-    row = (int)FLOOR(world.y / TILE_SIZE);
+    col = FLOOR(world.x / TILE_SIZE);
+    row = FLOOR(world.y / TILE_SIZE);
 }
 
 Vector2D TileMap::toWorld(int col, int row) const noexcept {
@@ -245,4 +244,5 @@ void TileMap::randomEmptyCell(int& col, int& row, std::mt19937& rng) const {
     col = chosen % m_width;
     row = chosen / m_width;
 }
+
 

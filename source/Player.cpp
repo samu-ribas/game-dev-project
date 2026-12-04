@@ -12,16 +12,23 @@ Player::Player() : speed(DEFAULT_PLAYER_SPEED)
 
 void Player::takeDamage(float amount) noexcept
 {
-    if (!active || amount <= 0.0f) {
-        return;
-    }
+    if (!active || amount <= 0.0f) return;
 
     hp -= amount;
+    m_pendingDamageText += amount; // Acumula o dano para mostrar depois
+
     if (hp <= 0.0f) {
         hp = 0.0f;
         active = false;
-        body.velocity = {0.0f, 0.0f};
     }
+}
+
+// NOVO: Retorna o dano acumulado e zera o contador
+float Player::consumePendingDamageText() noexcept
+{
+    float val = m_pendingDamageText;
+    m_pendingDamageText = 0.0f;
+    return val;
 }
 
 void Player::input(const sf::RenderWindow& window)
@@ -45,9 +52,11 @@ void Player::input(const sf::RenderWindow& window)
         dir.y += 1.0f;
     }
 
-    if (dir.x != 0.0f || dir.y != 0.0f) {
+    m_moving = (dir.x != 0.0f || dir.y != 0.0f);
+    if (m_moving) {
         dir.normalize();
         facing = dir;
+        m_moveDirection = directionFromVector(dir.x, dir.y);
     }
     body.velocity = dir * speed;
     updateShotInput(window);
@@ -108,4 +117,56 @@ void Player::createProjectile(const Vector2D& direction)
             return;
         }
     }
+}
+
+// --- Animation ---------------------------------------------------------------
+
+void Player::updateAnimation(float dt) noexcept
+{
+    if (dt <= 0.0f)
+        return;
+
+    if (m_moving) {
+        m_walkTimer += dt;
+        while (m_walkTimer >= PLAYER_WALK_FRAME_TIME) {
+            m_walkTimer -= PLAYER_WALK_FRAME_TIME;
+            m_walkFrame = (m_walkFrame + 1) % PLAYER_WALK_FRAMES;
+        }
+    } else {
+        // Standing: first walk frame of the last direction.
+        m_walkTimer = 0.0f;
+        m_walkFrame = 0;
+    }
+}
+
+PlayerAnimState Player::animState() const noexcept
+{
+    PlayerAnimState s;
+    s.direction = m_moveDirection;
+    s.frame     = m_moving ? m_walkFrame : 0;
+    s.moving    = m_moving;
+    return s;
+}
+
+void Player::reset(const Vector2D& position)
+{
+    hp     = DEFAULT_PLAYER_HP;
+    active = true;
+    body.position     = position;
+    body.velocity     = {0.0f, 0.0f};
+    body.acceleration = {0.0f, 0.0f};
+
+    for (int i = 0; i < MAX_PLAYER_PROJECTILES; ++i)
+        projectiles[i].deactivate();
+
+    // The click that pressed "Play" may still be held: treat it as already
+    // consumed so it does not fire a shot on the first frame.
+    mouseWasDown  = true;
+    shotRequested = false;
+    facing        = {0.0f, 1.0f};
+
+    m_moving        = false;
+    m_moveDirection = Direction4::Down;
+    m_walkFrame     = 0;
+    m_walkTimer     = 0.0f;
 }
