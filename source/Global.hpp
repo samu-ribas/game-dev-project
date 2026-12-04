@@ -31,7 +31,6 @@
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 
 #define ARRAY_LEN(arr) (sizeof(arr) / sizeof(arr[0]))
-
 #define CLAMP(val, min, max) (((val) < (min)) ? (min) : (((val) > (max)) ? (max) : (val)))
 
 #define CEIL(x) ((int)(x) + ((x) > (int)(x)))
@@ -55,17 +54,11 @@ constexpr EntityId PLAYER_ID = 100;
 /// First identifier handed out to automatically numbered entities.
 constexpr EntityId INITIAL_ENTITY_ID = 1000;
 
-// --- Tile matrix legend ----------------------------------------------------
-constexpr int EMPTY_TILE = 0;   ///< A free, walkable cell.
-constexpr int WALL_TILE  = 1;   ///< A solid cell (blocks movement).
+constexpr int EMPTY_TILE = 0;
+constexpr int WALL_TILE  = 1;
 
-// --- Spatial constants -----------------------------------------------------
-/// Common default size, in pixels, of a tile, a sprite and an NPC: they are
-/// all the same, 64 x 64.
 constexpr float TILE_SIZE = 64.0f;
 
-// --- Numeric tolerance -----------------------------------------------------
-/// Tolerance used in floating-point comparisons.
 constexpr float EPSILON = 0.0001f;
 
 // bullet configuration
@@ -79,31 +72,33 @@ constexpr int MAX_COLLISION_ENTITIES = 256;
 constexpr int MAP_WIDTH  = 72;
 constexpr int MAP_HEIGHT = 54;
 constexpr float MAP_ZOOM = 1.5f; //1.0 por padrão
-constexpr int SEED 		 = 42;
+constexpr int SEED = 42;
 
 // collision configuration
 constexpr float COLLISION_SKIN = 0.05f;
 constexpr float GRID_CELL_SIZE = TILE_SIZE * 4.0f;
 
 // screen configuration
-constexpr int FRAME_RATE 		= 60;
+constexpr int FRAME_RATE = 60;
 constexpr int RESOLUTION_WIDTH 	= 800;
 constexpr int RESOLUTION_HEIGHT = 600;
 
 // player configuration
 constexpr float DEFAULT_PLAYER_SPEED  = 150.0f;
-constexpr float DEFAULT_PLAYER_VISION = 180.0f; 
+constexpr float DEFAULT_PLAYER_VISION = 0.0f; 
 constexpr float DEFAULT_PLAYER_HP 	  = 100.0f;
 
 constexpr float DEFAULT_VISION_RADIUS = 180.0f;
-constexpr float DEFAULT_VISION_PLAYER = 400.0f;
+constexpr float DEFAULT_VISION_PLAYER = 300.0f;
+
+constexpr const char* MENU_FONT = "crazyFont.otf";
 
 // enemy configuration
-constexpr int   MAX_ENEMIES = 20; // Aumentado de 20 para 50
+constexpr int   MAX_ENEMIES = 20; 
 
-constexpr float ENEMY_BUFFED_SPEED = 260.0f;        // Ficam mais rápidos
-constexpr float ENEMY_BUFFED_DAMAGE = 20.0f;        // Dano dobrado
-constexpr float ENEMY_BUFFED_VISION = 800.0f;       // Enxergam de muito longe
+constexpr float ENEMY_BUFFED_SPEED = 230.0f;
+constexpr float ENEMY_BUFFED_DAMAGE = 10.0f;
+constexpr float ENEMY_BUFFED_VISION = 800.0f;
 constexpr float DEFAULT_ENEMY_SPEED = 140.0f;
 constexpr float ENEMY_ATTACK_DAMAGE = 20.0f;
 constexpr float PLAYER_PROJECTILE_DAMAGE = 25.0f;
@@ -113,7 +108,6 @@ constexpr float ENEMY_PATROL_TARGET_EPSILON = 8.0f;
 constexpr float ENEMY_PATROL_WAYPOINT_TIMEOUT = 2.0f;
 constexpr const char* PLAYER_VISIBLE = "PlayerVisible";
 constexpr const char* PLAYER_CLOSE = "PlayerClose";
-
 
 constexpr float FIXED_DT = 1.0f / 60.0f;
 
@@ -125,25 +119,17 @@ constexpr const char* WALL_TEX[WALL_VARIANT_COUNT] = {
     "wall_assets/wall10.jpg",
 };
 
-// constexpr const char* OPTIONS_BTN_TEX = "optionsButton.png";
-// constexpr const char* CREDITS_BTN_TEX = "creditsButton.png";
-
-// constexpr const char* BACK_BTN_TEX    = "backButton.png";
-constexpr const char* MENU_FONT       = "crazyFont.otf";
-
-// --- player animation (assets em archer_assets/) ---------------------------
+// --- player animation ---------------------------
 enum class Direction4 : int { Down = 0, Left = 1, Right = 2, Up = 3 };
-// Eixo dominante vence; empate (diagonal perfeita) prefere esquerda/direita.
-inline Direction4 directionFromVector(float x, float y) noexcept
-{
-    if (ABS(x) >= ABS(y))
+
+inline Direction4 directionFromVector(float x, float y) noexcept{
+    if(ABS(x) >= ABS(y))
         return (x < 0.0f) ? Direction4::Left : Direction4::Right;
     return (y < 0.0f) ? Direction4::Up : Direction4::Down;
 }
 constexpr int PLAYER_DIRECTION_COUNT = 4;
 constexpr int PLAYER_WALK_FRAMES     = 4;
 
-// [direção][frame], na ordem do enum Direction4
 constexpr const char* PLAYER_WALK_TEX[PLAYER_DIRECTION_COUNT][PLAYER_WALK_FRAMES] = {
     { "archer_assets/walk_down_1.png",  "archer_assets/walk_down_2.png",
       "archer_assets/walk_down_3.png",  "archer_assets/walk_down_4.png"  },
@@ -156,17 +142,15 @@ constexpr const char* PLAYER_WALK_TEX[PLAYER_DIRECTION_COUNT][PLAYER_WALK_FRAMES
 };
 
 constexpr const char* ARROW_TEX        = "archer_assets/arrow_from_idle_64x64.png";
-constexpr float PLAYER_WALK_FRAME_TIME = 0.12f;  // segundos por frame da caminhada
-constexpr float ARROW_SPRITE_SCALE     = 1.0f;   // multiplicador do tamanho da flecha
-constexpr float ARROW_ROTATION_OFFSET_DEG = 0.0f; // use 180 se a flecha do PNG apontar para a esquerda
+constexpr float PLAYER_WALK_FRAME_TIME = 0.12f; 
+constexpr float ARROW_SPRITE_SCALE     = 1.49f;
+constexpr float ARROW_ROTATION_OFFSET_DEG = 0.0f;
 
-
-// --- enemy animation (assets em orc_zumbi_assets/orc_zumbi_assets_64x64/) ---
+// --- enemy animation ---
 constexpr int   ENEMY_DIRECTION_COUNT = 4;
 constexpr int   ENEMY_WALK_FRAMES     = 4;
-constexpr float ENEMY_WALK_FRAME_TIME = 0.14f;   // segundos por frame
+constexpr float ENEMY_WALK_FRAME_TIME = 0.14f;   
 
-// [direção][frame], na ordem do enum Direction4
 constexpr const char* ENEMY_WALK_TEX[ENEMY_DIRECTION_COUNT][ENEMY_WALK_FRAMES] = {
     { "orc_zumbi_assets/walk_down_frame_1_64x64.png",
       "orc_zumbi_assets/walk_down_frame_2_64x64.png",
@@ -190,8 +174,7 @@ constexpr const char* PLAY_BTN_TEX = "playButton.png";
 constexpr const char* EXIT_BTN_TEX = "exitButton.png";
 constexpr const char* GAME_OVER_TEXT = "GAME OVER";
 constexpr unsigned GAME_OVER_FONT_SIZE = 72;
-constexpr float GAME_OVER_BUTTON_SCALE = 1.0f;   // 1.0 = tamanho original (280x64)
-constexpr float GAME_OVER_BUTTON_GAP   = 24.0f;  // espaço entre os botões
-
+constexpr float GAME_OVER_BUTTON_SCALE = 1.0f;
+constexpr float GAME_OVER_BUTTON_GAP   = 24.0f;
 
 #endif // GAME_GLOBAL_HPP

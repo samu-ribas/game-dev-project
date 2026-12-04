@@ -7,7 +7,7 @@
 #include "Dungeon2D.hpp"
 #include "CollisionManager.hpp"
 #include "Enemy.hpp"
-#include "BuffItem.hpp" // Necessário para os itens
+#include "BuffItem.hpp"
 
 enum class GameState { Instructions, Playing, GameOver, Win };
 
@@ -17,28 +17,21 @@ struct GameWorld {
     TileMap tileMap;
     Player player;
     Enemy enemies[MAX_ENEMIES];
-	 bool enemiesBuffed = false; // NOVO
-    
-    // NOVOS: Itens e Textos
+	bool enemiesBuffed = false;
     BuffItem items[10];
     std::vector<FloatingText> floatingTexts;
-	
     CollisionManager colManager;
     int score = 0;
     GameState state = GameState::Playing;
     
-    GameWorld(sf::RenderWindow& win) 
-        : render(win),
-          dungeon(MAP_WIDTH, MAP_HEIGHT),
-          colManager(MAP_WIDTH * TILE_SIZE, MAP_HEIGHT * TILE_SIZE, GRID_CELL_SIZE) 
-    {}
+    GameWorld(sf::RenderWindow& win) : render(win), dungeon(MAP_WIDTH, MAP_HEIGHT), colManager(MAP_WIDTH * TILE_SIZE, MAP_HEIGHT * TILE_SIZE, GRID_CELL_SIZE) {}    
 };
 
 bool init(GameWorld& world);
 void update(GameWorld& world, float dt, const std::vector<const Entity*>& entities, std::vector<const Entity*>& visible);
 void renderFrame(GameWorld& world);
 void restart(GameWorld& world);
-void spawnItems(GameWorld& world); // NOVO
+void spawnItems(GameWorld& world);
 
 int main ()
 {
@@ -56,22 +49,19 @@ int main ()
     for(Enemy& enemy : world.enemies) 
         entities.push_back(&enemy);
 
-   while(world.render.getWindow().isOpen())
-    {
-        while(const std::optional event = world.render.getWindow().pollEvent())
-        {
+    while(world.render.getWindow().isOpen()){
+        while(const std::optional event = world.render.getWindow().pollEvent()){
             if(event->is<sf::Event::Closed>())
                 world.render.getWindow().close();
             
-            else if(world.state == GameState::Instructions) {
+            else if(world.state == GameState::Instructions){
                 const auto* click = event->getIf<sf::Event::MouseButtonPressed>();
                 if(click && click->button == sf::Mouse::Button::Left){
-                    if(world.render.instructionsButtonAt(click->position) == MenuAction::Play){
+                    if(world.render.instructionsButtonAt(click->position) == MenuAction::Play)
                         restart(world); 
-                    }
                 }
             }
-            else if(world.state == GameState::GameOver) {
+            else if(world.state == GameState::GameOver){
                 const auto* click = event->getIf<sf::Event::MouseButtonPressed>();
                 if(click && click->button == sf::Mouse::Button::Left){
                     switch(world.render.gameOverButtonAt(click->position)){
@@ -81,7 +71,6 @@ int main ()
                     }
                 }
             }
-            // NOVO: Trata cliques na tela de Vitória
             else if(world.state == GameState::Win) {
                 const auto* click = event->getIf<sf::Event::MouseButtonPressed>();
                 if(click && click->button == sf::Mouse::Button::Left){
@@ -125,7 +114,7 @@ void spawnItems(GameWorld& world) {
     std::mt19937 rng(std::random_device{}());
     std::uniform_int_distribution<int> typeDist(0, 2);
 
-    for (int i = 0; i < 10; ++i) {
+    for(int i = 0; i < 20; ++i) {
         int col = 0, row = 0;
         world.tileMap.randomEmptyCell(col, row, rng);
         world.items[i].init(static_cast<BuffType>(typeDist(rng)), world.tileMap.toWorld(col, row));
@@ -148,7 +137,7 @@ bool init(GameWorld& world){
     Enemy::spawnEnemies(world.enemies, ARRAY_LEN(world.enemies), world.tileMap, enemySeed);
 
     world.render.setupMapView(MAP_ZOOM);
-    spawnItems(world); // NOVO: Spawna os itens
+    spawnItems(world);
     return true;
 }
 
@@ -167,65 +156,48 @@ void update(GameWorld& world, float dt, const std::vector<const Entity*>& entiti
         int aliveCount = 0;
         for(const Enemy& enemy : world.enemies) {
             if (enemy.active) aliveCount++;
-        }
-
-        // Se a quantidade de vivos for menor ou igual a metade do MAX
-        if (aliveCount <= MAX_ENEMIES-1) {
+        if (aliveCount <= MAX_ENEMIES - 4) {
             world.enemiesBuffed = true;
-            
-            // Aplica o buff em todos os inimigos que ainda estão vivos
-            for(Enemy& enemy : world.enemies) {
-                if (enemy.active) {
+            for(Enemy& enemy : world.enemies)
+                if(enemys.active)
                     enemy.applyRageBuff();
-					world.player.visionRadius += 20.f;
-                }
-				// std::cout<<"innimigos buffados";
-            }
             
             world.floatingTexts.push_back({
-                "ENEMIES ENRAGED!",
-                world.player.body.position,
-                3.0f,
-                sf::Color::Red
+                "ENEMIES ENRAGED!", world.player.body.position, 4.0f, sf::Color::Red
             });
         }
     }
-    // NOVO: Atualiza itens e checa colisão
-	for (BuffItem& item : world.items) {
+	for(BuffItem& item : world.items) {
         item.update(dt);
-        if (item.active && world.colManager.checkCollision(world.player, item)) {
+        if(item.active && world.colManager.checkCollision(world.player, item)){
             item.applyBuff(world.player);
             item.active = false; 
-            
-            // Passa a cor amarela para os buffs
             world.floatingTexts.push_back({
                 item.getBuffText(),
                 {world.player.body.position.x, world.player.body.position.y - TILE_SIZE * 0.5f},
-                1.5f,
-                sf::Color::Yellow // <-- Cor adicionada
+                1.8f,
+                sf::Color::Yellow
             });
         }
     }
 
-    if (world.player.getPendingDamage() > 0.0f) {
+    if(world.player.getPendingDamage() > 0.0f){
         float dmg = world.player.consumePendingDamageText();
         world.floatingTexts.push_back({
-            "-" + std::to_string(static_cast<int>(dmg)),
+             "-" + std::to_string(static_cast<int>(dmg)),
             {world.player.body.position.x, world.player.body.position.y - TILE_SIZE * 0.5f},
-            1.2f, // Tempo de vida um pouco menor para dano
-            sf::Color::Red // <-- Cor vermelha para dano
+            1.2f,
+            sf::Color::Red
         });
     }
-
-    // Atualiza textos flutuantes (subir e sumir)
-    for (auto it = world.floatingTexts.begin(); it != world.floatingTexts.end(); ) {
+    auto it = world.floatingTexts.begin();
+    while(it != world.floatingTexts.end())
+    {
         it->position.y -= 30.0f * dt;
         it->lifetime -= dt;
-        if (it->lifetime <= 0.0f) {
+        if(it->lifetime <= 0.0f)
             it = world.floatingTexts.erase(it);
-        } else {
-            ++it;
-        }
+        else ++it;
     }
 
     world.colManager.rebuild(entities);
@@ -236,22 +208,14 @@ void update(GameWorld& world, float dt, const std::vector<const Entity*>& entiti
 void renderFrame(GameWorld& world){
     world.render.updateCamera(world.player, world.tileMap);
     world.render.beginFrame();
-    
     world.render.drawMap(world.tileMap);
-    
-    // NOVO: Desenha os itens no chão
-    world.render.drawItems(world.items, 10);
-
+    world.render.drawItems(world.items, 20);
     world.render.drawEntity(world.player);
     for(Enemy& enemy : world.enemies)
         world.render.drawEntity(enemy);
-        
     world.render.drawProjectiles(world.player);
     world.render.drawDarkness(world.player.body.position, world.player.visionRadius);
-    
-    // NOVO: Desenha os textos flutuantes
     world.render.drawFloatingTexts(world.floatingTexts);
-
     world.render.drawScore(world.score, world.player.hp, world.player.speed, world.player.damage);
     if(world.state == GameState::Instructions)
         world.render.drawInstructions();
@@ -261,26 +225,20 @@ void renderFrame(GameWorld& world){
         world.render.drawInstructions();
     else if(world.state == GameState::GameOver)
         world.render.drawGameOver();
-    else if(world.state == GameState::Win) // NOVO
+    else if(world.state == GameState::Win)
         world.render.drawWinScreen();
-        
     world.render.endFrame();
 }
 
 void restart(GameWorld& world){
     std::mt19937 rng(std::random_device{}());
-
     int col = 0, row = 0;
     world.tileMap.randomEmptyCell(col, row, rng);
     world.player.reset(world.tileMap.toWorld(col, row));
-
     Enemy::spawnEnemies(world.enemies, ARRAY_LEN(world.enemies), world.tileMap, static_cast<unsigned>(rng()));
-
     world.score = 0;
-    world.state = GameState::Playing;
-	world.enemiesBuffed = false;
-    
-    // NOVO: Respawna itens e limpa textos
+    world.state = GameState::Plag;
+	wor    ld.enemiesBuffed = false;
     spawnItems(world);
     world.floatingTexts.clear();
 }

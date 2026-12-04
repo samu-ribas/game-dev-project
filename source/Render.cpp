@@ -2,37 +2,30 @@
 
 #include <algorithm>
 #include <cmath>
-#include <iostream>
 #include <random>
 #include <string>
 
 namespace {
-    bool loadTexture(sf::Texture& texture, const char* path)
-    {
-        if (texture.loadFromFile(path))
-            return true;
-        std::cerr << "Failed to load texture: " << path << '\n';
+    bool loadTexture(sf::Texture& texture, const char* path){
+        if(texture.loadFromFile(path))return true;
         return false;
     }
 
-    sf::Vector2f opaqueCenter(const sf::Texture& texture)
-    {
+    sf::Vector2f opaqueCenter(const sf::Texture& texture){
         const sf::Image image = texture.copyToImage();
         const sf::Vector2u size = image.getSize();
 
         unsigned minX = size.x, minY = size.y, maxX = 0, maxY = 0;
         bool found = false;
-        for (unsigned y = 0; y < size.y; ++y) {
-            for (unsigned x = 0; x < size.x; ++x) {
-                if (image.getPixel({x, y}).a == 0)
-                    continue;
+        for(unsigned y = 0; y < size.y; ++y) {
+            for(unsigned x = 0; x < size.x; ++x) {
+                if(image.getPixel({x, y}).a == 0) continue;
                 found = true;
                 minX = MIN(minX, x);  maxX = MAX(maxX, x);
                 minY = MIN(minY, y);  maxY = MAX(maxY, y);
             }
         }
-        if (!found)
-            return { size.x * 0.5f, size.y * 0.5f };
+        if(!found) return { size.x * 0.5f, size.y * 0.5f };
 
         return { (minX + maxX + 1) * 0.5f, (minY + maxY + 1) * 0.5f };
     }
@@ -49,11 +42,11 @@ Render::Render(sf::RenderWindow& win)
     , mapSprite(mapTexture.getTexture()), scoreText(scoreFont, "", 24), scoreSprite(scoreTexture.getTexture())
     , playButtonSprite(playButtonTexture), exitButtonSprite(exitButtonTexture)
     , gameOverText(scoreFont, GAME_OVER_TEXT, GAME_OVER_FONT_SIZE)
-    , itemText(scoreFont, "loop", 14) // Configuração do texto do item
-    , floatingText(scoreFont, "", 18) // Configuração do texto flutuante
-    , instructionsTitle(scoreFont, "HOW TO PLAY", 72) // NOVO
+    , itemText(scoreFont, "loop", 14)
+    , floatingText(scoreFont, "", 18)
+    , instructionsTitle(scoreFont, "HOW TO PLAY", 72)
     , instructionsBody(scoreFont, "", 40)       
-    , winText(scoreFont, "YOU WIN!", GAME_OVER_FONT_SIZE) // NOVO
+    , winText(scoreFont, "YOU WIN!", GAME_OVER_FONT_SIZE)
 {
     hudView = window.getDefaultView();
     scoreText.setPosition({16.0f, 16.0f});
@@ -61,23 +54,21 @@ Render::Render(sf::RenderWindow& win)
     scoreText.setOutlineColor(sf::Color::Black);
     scoreText.setOutlineThickness(2.0f);
 
-     itemCircle.setRadius(TILE_SIZE * 0.25f);
+    itemCircle.setRadius(TILE_SIZE * 0.25f);
     itemCircle.setOrigin({TILE_SIZE * 0.25f, TILE_SIZE * 0.25f});
     itemCircle.setOutlineThickness(2.0f);
     itemCircle.setOutlineColor(sf::Color::Black);
 
-     itemText.setFillColor(sf::Color::White);
+    itemText.setFillColor(sf::Color::White);
     itemText.setOutlineColor(sf::Color::Black);
     itemText.setOutlineThickness(2.0f);
     
-    // Texto flutuante (que sobe)
     floatingText.setFillColor(sf::Color::Yellow);
     floatingText.setOutlineColor(sf::Color::Black);
     floatingText.setOutlineThickness(2.0f);
 }
 
-void Render::setupMapView(float zoom)
-{
+void Render::setupMapView(float zoom){
     if(zoom == 0) return;
 
     const sf::Vector2u windowSize = window.getSize();
@@ -86,47 +77,38 @@ void Render::setupMapView(float zoom)
     window.setView(mapView);
 }
 
-sf::RenderWindow& Render::getWindow() {  return window; }
+sf::RenderWindow& Render::getWindow() { return window; }
 
 bool Render::loadResources(){
-    for (int d = 0; d < PLAYER_DIRECTION_COUNT; ++d)
-        for (int f = 0; f < PLAYER_WALK_FRAMES; ++f)
-            if (!loadTexture(playerWalkTextures[d][f], PLAYER_WALK_TEX[d][f]))
+    for(int d = 0; d < PLAYER_DIRECTION_COUNT; ++d)
+        for(int f = 0; f < PLAYER_WALK_FRAMES; ++f)
+            if(!loadTexture(playerWalkTextures[d][f], PLAYER_WALK_TEX[d][f]))
                 return false;
 
-    for (int d = 0; d < ENEMY_DIRECTION_COUNT; ++d)
-        for (int f = 0; f < ENEMY_WALK_FRAMES; ++f)
-            if (!loadTexture(enemyWalkTextures[d][f], ENEMY_WALK_TEX[d][f]))
+    for(int d = 0; d < ENEMY_DIRECTION_COUNT; ++d)
+        for(int f = 0; f < ENEMY_WALK_FRAMES; ++f)
+            if(!loadTexture(enemyWalkTextures[d][f], ENEMY_WALK_TEX[d][f]))
                 return false;
 
-    if (!loadTexture(arrowTexture, ARROW_TEX) ||
-        !loadTexture(playButtonTexture, PLAY_BTN_TEX) ||
-        !loadTexture(exitButtonTexture, EXIT_BTN_TEX))
+    if(!loadTexture(arrowTexture, ARROW_TEX) || !loadTexture(playButtonTexture, PLAY_BTN_TEX) || !loadTexture(exitButtonTexture, EXIT_BTN_TEX) || !scoreFont.openFromFile(MENU_FONT) || !scoreTexture.resize(window.getSize()))
         return false;
 
-    for (int i = 0; i < WALL_VARIANT_COUNT; ++i)
-        if (!loadTexture(wallTextures[i], WALL_TEX[i]))
+    for(int i = 0; i < WALL_VARIANT_COUNT; ++i)
+        if(!loadTexture(wallTextures[i], WALL_TEX[i]))
             return false;
-
-    if (!scoreFont.openFromFile(MENU_FONT) || !scoreTexture.resize(window.getSize()))
-        return false;
 
     scoreSprite.setTexture(scoreTexture.getTexture(), true);
-
     arrowSprite.setTexture(arrowTexture, true);
     arrowSprite.setOrigin(opaqueCenter(arrowTexture));
-
     wallSprites.clear();
     wallSprites.reserve(WALL_VARIANT_COUNT);
-    for (int i = 0; i < WALL_VARIANT_COUNT; ++i) {
+
+    for(int i = 0; i < WALL_VARIANT_COUNT; ++i) {
         const sf::Vector2u size = wallTextures[i].getSize();
-        if (size.x == 0 || size.y == 0) {
-            std::cerr << "Wall texture is empty: " << WALL_TEX[i] << '\n';
-            return false;
-        }
+        if(size.x == 0 || size.y == 0)  return false;
+    
         wallSprites.emplace_back(wallTextures[i]);
-        wallSprites.back().setScale({ TILE_SIZE / static_cast<float>(size.x),
-                                      TILE_SIZE / static_cast<float>(size.y) });
+        wallSprites.back().setScale({ TILE_SIZE / static_cast<float>(size.x), TILE_SIZE / static_cast<float>(size.y) });
     }
 
     const sf::Vector2f hud = hudView.getSize();
@@ -149,13 +131,14 @@ bool Render::loadResources(){
         winText.setPosition({ hud.x * 0.5f, hud.y * 0.28f });
     }
 
-    auto placeButton = [&](sf::Sprite& sprite, const sf::Texture& tex, float centerY) {
+    auto placeButton = [&](sf::Sprite& sprite, const sf::Texture& tex, float centerY){
         const sf::Vector2u size = tex.getSize();
         sprite.setTexture(tex, true);
         sprite.setOrigin({ size.x * 0.5f, size.y * 0.5f });
         sprite.setScale({ GAME_OVER_BUTTON_SCALE, GAME_OVER_BUTTON_SCALE });
         sprite.setPosition({ hud.x * 0.5f, centerY });
     };
+
     const float playY = hud.y * 0.52f;
     const float exitY = playY + playButtonTexture.getSize().y * GAME_OVER_BUTTON_SCALE + GAME_OVER_BUTTON_GAP;
     placeButton(playButtonSprite, playButtonTexture, playY);
@@ -171,7 +154,6 @@ bool Render::loadResources(){
             const float dy = (static_cast<float>(y) + 0.5f - half) / half;
             const float dist = CLAMP(std::sqrt(dx * dx + dy * dy), 0.0f, 1.0f);
             
-            // 0.30f = O raio transparente em volta do player (aumentado para o circulo ficar bonito)
             const float t = CLAMP((dist - 0.30f) / 0.70f, 0.0f, 1.0f);
             const float alphaF = t * t * (3.0f - 2.0f * t);
             const auto alpha = static_cast<std::uint8_t>(alphaF * 255.0f + 0.5f);
@@ -187,7 +169,6 @@ bool Render::loadResources(){
     instructionsTitle.setOutlineColor(sf::Color::Black);
     instructionsTitle.setOutlineThickness(6.0f);
     
-    // Texto multilinha com instruções
     instructionsBody.setString(
         "WASD or Arrows: Move\n"
         "Mouse Left Click: Shoot\n\n"
@@ -264,7 +245,6 @@ void Render::drawDarkness(const Vector2D& lightCenter, float lightRadius) {
     const float boxTop    = lightCenter.y - lightRadius;
     const float boxBottom = lightCenter.y + lightRadius;
 
-    // 1. Círculo de luz
     sf::Sprite lightMask(darknessTex);
     const sf::Vector2u texSize = darknessTex.getSize();
     const float diameter = lightRadius * 2.0f;
@@ -275,7 +255,6 @@ void Render::drawDarkness(const Vector2D& lightCenter, float lightRadius) {
     lightMask.setPosition({ boxLeft, boxTop });
     window.draw(lightMask);
 
-    // 2. Retângulos pretos que cobrem o resto da tela
     auto drawBlackRect = [this](float left, float top, float right, float bottom) {
         if (right <= left || bottom <= top) return;
         sf::RectangleShape rect({ right - left, bottom - top });
@@ -312,11 +291,8 @@ void Render::buildMap(const TileMap& tileMap)
     const sf::Vector2u pixelSize{ static_cast<unsigned>(cols * TILE_SIZE),
                                   static_cast<unsigned>(rows * TILE_SIZE) };
     const unsigned maxSize = sf::Texture::getMaximumSize();
-    if(pixelSize.x > maxSize || pixelSize.y > maxSize || !mapTexture.resize(pixelSize)){
-        std::cerr << "Map texture " << pixelSize.x << "x" << pixelSize.y
-                  << " not available (GPU max " << maxSize << "); drawing the map every frame.\n";
+    if(pixelSize.x > maxSize || pixelSize.y > maxSize || !mapTexture.resize(pixelSize))
         return;
-    }
 
     mapTexture.clear(MAP_FLOOR_COLOR);
     drawWalls(mapTexture, tileMap);
@@ -378,13 +354,11 @@ void Render::drawEntity(Enemy& enemy){
     enemySprite.setScale({ 2.f * enemy.collision.halfExtents.x / (float)tex.x,
                            2.f * enemy.collision.halfExtents.y / (float)tex.y });
     enemySprite.setPosition({ enemy.body.position.x , enemy.body.position.y });
-    
-    // NOVO: Fica vermelho se estiver buffado
-    if (enemy.isBuffed()) {
-        enemySprite.setColor(sf::Color(255, 150, 150)); // Vermelho claro
-    } else {
-        enemySprite.setColor(sf::Color::White); // Normal
-    }
+
+    if (enemy.isBuffed())
+        enemySprite.setColor(sf::Color(255, 150, 150));
+    else
+        enemySprite.setColor(sf::Color::White);
 
     window.draw(enemySprite);
 }
@@ -413,7 +387,6 @@ void Render::drawProjectiles(const Player& player)
 
 void Render::drawScore(int score, float hp, float speed, float damage)
 {
-    // Verifica se qualquer um dos atributos mudou
     if (scoreNeedsRedraw || score != lastScore || hp != lastHp || speed != lastSpeed || damage != lastDamage) {
         scoreText.setString(
             "hp: " + std::to_string(static_cast<int>(hp)) +
@@ -426,7 +399,6 @@ void Render::drawScore(int score, float hp, float speed, float damage)
         scoreTexture.draw(scoreText);
         scoreTexture.display();
 
-        // Atualiza o cache
         lastScore = score;
         lastHp = hp;
         lastSpeed = speed;
@@ -443,19 +415,14 @@ void Render::drawScore(int score, float hp, float speed, float damage)
 void Render::drawItems(const BuffItem* items, int count) {
     for (int i = 0; i < count; ++i) {
         const BuffItem& item = items[i];
-        if (!item.active) continue;
+        if(!item.active) continue;
 
-        // Cores diferentes dependendo do tipo
-        if (item.type == BuffType::HP) itemCircle.setFillColor(sf::Color::Red);
-        else if (item.type == BuffType::Speed) itemCircle.setFillColor(sf::Color::Blue);
-        else itemCircle.setFillColor(sf::Color(255, 165, 0)); // Laranja para Dano
-
-        // Animação de flutuar pra cima e pra baixo
+        if(item.type == BuffType::HP) itemCircle.setFillColor(sf::Color::Red);
+        else if(item.type == BuffType::Speed) itemCircle.setFillColor(sf::Color::Blue);
+        else itemCircle.setFillColor(sf::Color(255, 165, 0));
         float offsetY = std::sin(item.bobTimer) * 8.0f;
         itemCircle.setPosition({ item.body.position.x, item.body.position.y + offsetY });
         window.draw(itemCircle);
-
-        // Desenha o texto "loop" embaixo
         itemText.setString("LOOT");
         sf::FloatRect bounds = itemText.getLocalBounds();
         itemText.setOrigin({ bounds.position.x + bounds.size.x * 0.5f, bounds.position.y + bounds.size.y * 0.5f });
@@ -472,15 +439,10 @@ void Render::drawFloatingTexts(const std::vector<FloatingText>& texts) {
         
         float alpha = CLAMP(ft.lifetime / 1.5f, 0.0f, 1.0f);
         std::uint8_t a = static_cast<std::uint8_t>(alpha * 255);
-        
-        // NOVO: Usa a cor do texto, mas aplica o fade out (transparência)
         sf::Color finalColor = ft.color;
         finalColor.a = a;
         floatingText.setFillColor(finalColor);
-        
-        // A borda continua preta, mas também com fade out
         floatingText.setOutlineColor(sf::Color(0, 0, 0, a));
-
         sf::FloatRect bounds = floatingText.getLocalBounds();
         floatingText.setOrigin({ bounds.position.x + bounds.size.x * 0.5f, bounds.position.y + bounds.size.y * 0.5f });
         floatingText.setPosition({ ft.position.x, ft.position.y });
@@ -511,66 +473,44 @@ void Render::drawGameOver()
 void Render::drawInstructions()
 {
     window.setView(hudView);
-
-    // Fundo escuro (mesmo overlay do game over)
     sf::RectangleShape overlay(hudView.getSize());
     overlay.setFillColor(GAME_OVER_OVERLAY_COLOR);
     window.draw(overlay);
-
     const sf::Vector2f hud = hudView.getSize();
-
-    // Centraliza o Título
     sf::FloatRect titleBounds = instructionsTitle.getLocalBounds();
     instructionsTitle.setOrigin({ titleBounds.position.x + titleBounds.size.x * 0.5f, titleBounds.position.y + titleBounds.size.y * 0.5f });
     instructionsTitle.setPosition({ hud.x * 0.5f, hud.y * 0.15f });
     window.draw(instructionsTitle);
-
-    // Centraliza o Corpo do texto
     sf::FloatRect bodyBounds = instructionsBody.getLocalBounds();
     instructionsBody.setOrigin({ bodyBounds.position.x + bodyBounds.size.x * 0.5f, bodyBounds.position.y + bodyBounds.size.y * 0.5f });
     instructionsBody.setPosition({ hud.x * 0.5f, hud.y * 0.50f });
     window.draw(instructionsBody);
-
-    // Configura o botão de Play para ficar na parte de baixo da tela
     playButtonSprite.setTexture(playButtonTexture, true);
     playButtonSprite.setOrigin({ playButtonTexture.getSize().x * 0.5f, playButtonTexture.getSize().y * 0.5f });
     playButtonSprite.setScale({ GAME_OVER_BUTTON_SCALE, GAME_OVER_BUTTON_SCALE });
     playButtonSprite.setPosition({ hud.x * 0.5f, hud.y * 0.85f });
-
-    // Efeito de hover
     const sf::Vector2f mouse = window.mapPixelToCoords(sf::Mouse::getPosition(window), hudView);
     playButtonSprite.setColor(playButtonSprite.getGlobalBounds().contains(mouse) ? sf::Color::White : BUTTON_IDLE_COLOR);
-
     window.draw(playButtonSprite);
-
     window.setView(mapView);
 }
 
 void Render::drawWinScreen()
 {
     window.setView(hudView);
-
-    // Fundo escuro
     sf::RectangleShape overlay(hudView.getSize());
     overlay.setFillColor(GAME_OVER_OVERLAY_COLOR);
     window.draw(overlay);
-
     const sf::Vector2f hud = hudView.getSize();
     const sf::Vector2f mouse = window.mapPixelToCoords(sf::Mouse::getPosition(window), hudView);
-
-    // Posiciona os botões no centro para a tela de vitória
     playButtonSprite.setPosition({ hud.x * 0.5f, hud.y * 0.52f });
     const float exitY = hud.y * 0.52f + playButtonTexture.getSize().y * GAME_OVER_BUTTON_SCALE + GAME_OVER_BUTTON_GAP;
     exitButtonSprite.setPosition({ hud.x * 0.5f, exitY });
-
-    // Hover dos botões
     playButtonSprite.setColor(playButtonSprite.getGlobalBounds().contains(mouse) ? sf::Color::White : BUTTON_IDLE_COLOR);
     exitButtonSprite.setColor(exitButtonSprite.getGlobalBounds().contains(mouse) ? sf::Color::White : BUTTON_IDLE_COLOR);
-
     window.draw(winText);
     window.draw(playButtonSprite);
     window.draw(exitButtonSprite);
-
     window.setView(mapView);
 }
 
@@ -593,7 +533,8 @@ MenuAction Render::gameOverButtonAt(const sf::Vector2i& mousePixel) const
 MenuAction Render::instructionsButtonAt(const sf::Vector2i& mousePixel) const
 {
     const sf::Vector2f p = window.mapPixelToCoords(mousePixel, hudView);
-    if (playButtonSprite.getGlobalBounds().contains(p)) return MenuAction::Play;
+    if(playButtonSprite.getGlobalBounds().contains(p))
+        return MenuAction::Play;
     return MenuAction::None;
 }
 
